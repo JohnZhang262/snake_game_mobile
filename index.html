@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="移动端贪吃蛇游戏 - 支持触摸滑动和虚拟按键控制">
+    
+    <title>贪吃蛇 - 移动版 | Snake Game Mobile</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+    
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a1a2e' width='100' height='100' rx='20'/><text x='50' y='75' text-anchor='middle' font-size='60'>🐍</text></svg>">
+    
+    <!-- 样式文件 -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部信息栏 -->
+    <header class="top-bar">
+        <div class="stat-item">
+            <div class="stat-label">分数</div>
+            <div class="stat-value score" id="score">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">蛇长</div>
+            <div class="stat-value length" id="length">3</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">生命</div>
+            <div class="lives-display" id="livesDisplay">
+                <span class="life">❤️</span>
+                <span class="life">❤️</span>
+                <span class="life">❤️</span>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">等级</div>
+            <div class="stat-value level" id="level">1</div>
+        </div>
+    </header>
+
+    <!-- 游戏区域 -->
+    <main class="game-wrapper">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- 滑动提示 -->
+        <div class="swipe-hint">👆 在屏幕上滑动控制方向</div>
+
+        <!-- 开始界面 -->
+        <div class="overlay" id="startOverlay">
+            <h2>🐍 贪吃蛇</h2>
+            <p>使用屏幕按钮或滑动控制</p>
+            <p>❤️ 3条生命 | ⚡ 加速按钮</p>
+            <button class="btn btn-primary" onclick="startGame()">开始游戏</button>
+            <button class="btn btn-secondary" onclick="showSettings()">设置</button>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div class="overlay hidden" id="gameOverOverlay">
+            <h2>💀 游戏结束</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <p>蛇长: <span id="finalLength">0</span> | 等级: <span id="finalLevel">0</span></p>
+            <button class="btn btn-primary" onclick="restartGame()">再玩一次</button>
+            <button class="btn btn-secondary" onclick="showMenu()">返回菜单</button>
+        </div>
+
+        <!-- 设置面板 -->
+        <div class="overlay hidden" id="settingsOverlay">
+            <div class="settings-panel">
+                <div class="settings-title">⚙️ 游戏设置</div>
+                <div class="setting-item">
+                    <span class="setting-label">振动反馈</span>
+                    <div class="toggle active" id="vibrationToggle" onclick="toggleSetting('vibration')"></div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">显示虚拟按键</span>
+                    <div class="toggle active" id="buttonsToggle" onclick="toggleSetting('buttons')"></div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">滑动灵敏度</span>
+                    <select id="sensitivity" style="background: #333; color: #fff; border: none; padding: 5px; border-radius: 5px;">
+                        <option value="30">高</option>
+                        <option value="50" selected>中</option>
+                        <option value="70">低</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="closeSettings()" style="margin-top: 15px; width: 100%;">确定</button>
+            </div>
+        </div>
+
+        <!-- 暂停覆盖层 -->
+        <div class="pause-overlay" id="pauseOverlay">
+            <h2>⏸️ 已暂停</h2>
+            <button class="btn btn-primary" onclick="togglePause()">继续游戏</button>
+        </div>
+    </main>
+
+    <!-- 控制区域 -->
+    <nav class="controls-area" id="controlsArea">
+        <!-- 方向键 -->
+        <div class="d-pad">
+            <button class="d-btn up" data-dir="up" aria-label="向上">▲</button>
+            <button class="d-btn left" data-dir="left" aria-label="向左">◀</button>
+            <button class="d-btn right" data-dir="right" aria-label="向右">▶</button>
+            <button class="d-btn down" data-dir="down" aria-label="向下">▼</button>
+        </div>
+
+        <!-- 快捷按钮 -->
+        <div class="quick-actions">
+            <button class="action-btn boost" id="boostBtn" ontouchstart="startBoost()" ontouchend="stopBoost()" onmousedown="startBoost()" onmouseup="stopBoost()" onmouseleave="stopBoost()" aria-label="加速">⚡</button>
+            <button class="action-btn pause" onclick="togglePause()" aria-label="暂停">⏸</button>
+        </div>
+    </nav>
+
+    <!-- 振动指示器 -->
+    <div class="vibration-indicator" id="vibIndicator">💫</div>
+
+    <!-- JavaScript 文件 -->
+    <script src="js/game.js"></script>
+</body>
+</html>
